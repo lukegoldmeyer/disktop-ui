@@ -1,4 +1,4 @@
-# Hardware Panel Controller
+# Circular UI Prototype
 
 A circular, frameless desktop control panel built with Electron. It floats on your desktop as a round "puck": no window chrome, no rectangle. You move it by pulling on a gooey drag bubble that grows out of the rim when your cursor gets close.
 
