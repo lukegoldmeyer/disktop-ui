@@ -3,6 +3,10 @@
   const PANEL_RADIUS = PANEL_SIZE / 2; // 160
   const SVG_CENTER = 280; // Center of 560x560 goo-layer SVG
   const ELECTRON_OFFSET = 120; // (560 - 320) / 2
+  // Furthest the cursor may get from the OS window's center while dragging. The window is
+  // only 560px, so if the viscous lag lets the cursor run further than this, the bubble
+  // (24px radius + ~12px ring glow + a little slack) gets clipped at the window edge.
+  const MAX_DRAG_OFFSET = SVG_CENTER - 44;
   const electronAPI = window.electronAPI || null;
   const IS_ELECTRON = Boolean(electronAPI && electronAPI.isElectron);
 
@@ -10,7 +14,7 @@
     document.documentElement.classList.add("is-electron");
   }
 
-  const STORAGE_KEY = "hardware-panel-state-v1";
+  const STORAGE_KEY = "disktop-ui-state-v1";
   let isMaximized = false;
   let panelScale = 1;
   let theme = "light";
@@ -91,6 +95,7 @@
   let dragStartScreenY = 0;
   let dragStartOsX = 0;
   let dragStartOsY = 0;
+  let dragLeash = MAX_DRAG_OFFSET;
   let activePointerId = null;
 
   // Bubble state (tracks mouse always; radius appears/links at proximity)
@@ -163,6 +168,18 @@
     if (IS_ELECTRON && osPosReady) {
       osWinX += (targetOsX - osWinX) * lagFactor;
       osWinY += (targetOsY - osWinY) * lagFactor;
+      if (isDraggingWindow) {
+        // Leash: the window may lag, but never so far that the bubble under the cursor
+        // slides out of the transparent window and gets clipped.
+        const offX = screenMouseX - (osWinX + SVG_CENTER);
+        const offY = screenMouseY - (osWinY + SVG_CENTER);
+        const off = Math.hypot(offX, offY);
+        if (off > dragLeash) {
+          const pull = (off - dragLeash) / off;
+          osWinX += offX * pull;
+          osWinY += offY * pull;
+        }
+      }
       const rx = Math.round(osWinX);
       const ry = Math.round(osWinY);
       if (rx !== lastSentOsX || ry !== lastSentOsY) {
@@ -325,6 +342,12 @@
         dragStartScreenY = e.screenY;
         dragStartOsX = targetOsX;
         dragStartOsY = targetOsY;
+        // With a long drag reach the grab point can already sit past MAX_DRAG_OFFSET;
+        // widen the leash to match so the window doesn't jump when the drag starts.
+        dragLeash = Math.max(
+          MAX_DRAG_OFFSET,
+          Math.hypot(e.screenX - (osWinX + SVG_CENTER), e.screenY - (osWinY + SVG_CENTER))
+        );
         winEl.setPointerCapture(e.pointerId);
       } else {
         dragOffsetX = e.clientX - targetWinX;

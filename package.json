@@ -1,5 +1,5 @@
 {
-  "name": "hardware-panel-ui",
+  "name": "disktop-ui",
   "version": "0.1.0",
   "description": "Circular hardware control panel UI with fluid drag bubble",
   "main": "main.js",
@@ -8,8 +8,8 @@
     "dist": "electron-builder"
   },
   "build": {
-    "appId": "com.hardwarepanel.controller",
-    "productName": "Hardware Panel Controller",
+    "appId": "com.disktop.ui",
+    "productName": "Disktop UI",
     "files": [
       "main.js",
       "preload.js",

@@ -1,4 +1,4 @@
-# Circular UI Prototype
+# Disktop UI
 
 A circular, frameless desktop control panel built with Electron. It floats on your desktop as a round "puck": no window chrome, no rectangle. You move it by pulling on a gooey drag bubble that grows out of the rim when your cursor gets close.
 
@@ -29,8 +29,8 @@ A circular, frameless desktop control panel built with Electron. It floats on yo
 Requires [Node.js](https://nodejs.org/) 18 or newer.
 
 ```bash
-git clone https://github.com/lukegoldmeyer/hardware-panel-ui.git
-cd hardware-panel-ui
+git clone https://github.com/lukegoldmeyer/disktop-ui.git
+cd disktop-ui
 npm install
 npm start
 ```
@@ -43,7 +43,7 @@ You can also open `index.html` directly in a browser. In that case the app runs 
 npm run dist
 ```
 
-This produces `dist/Hardware Panel Controller Setup 0.1.0.exe` (NSIS installer) and an unpacked build in `dist/win-unpacked/`.
+This produces `dist/Disktop UI Setup 0.1.0.exe` (NSIS installer) and an unpacked build in `dist/win-unpacked/`.
 
 ## Using it
 
@@ -83,8 +83,8 @@ After a minimize/restore, Windows paints a white title bar into a transparent fr
 
 ## Saved state
 
-- UI state (theme, control values, dial, settings) is stored in `localStorage` under `hardware-panel-state-v1`.
-- Window position is stored in `window-state.json` in Electron's `userData` folder (for example `%APPDATA%\hardware-panel-ui` when running with `npm start`). If the saved position is off-screen, for example after a monitor is unplugged, the window opens at the default position instead.
+- UI state (theme, control values, dial, settings) is stored in `localStorage` under `disktop-ui-state-v1`.
+- Window position is stored in `window-state.json` in Electron's `userData` folder (for example `%APPDATA%\disktop-ui` when running with `npm start`). If the saved position is off-screen, for example after a monitor is unplugged, the window opens at the default position instead.
 
 ## Limitations and roadmap
 
