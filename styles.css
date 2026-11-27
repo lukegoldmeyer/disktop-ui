@@ -62,45 +62,45 @@
   --desktop-glow: rgba(160, 180, 210, 0.35);
   --grid-line: rgba(15, 23, 42, 0.05);
   --hint-bg: rgba(255, 255, 255, 0.85);
-  --hint-border: rgba(15, 23, 42, 0.1);
+  --hint-border: rgba(15, 23, 42, 0.16);
 
   --panel-grad-0: #ffffff;
   --panel-grad-1: #eef1f6;
   --panel-grad-2: #dde3ec;
   --bubble-grad-0: #ffffff;
-  --bubble-grad-1: #e4e9f2;
-  --bridge-color: #e9edf4;
-  --panel-shadow: rgba(15, 23, 42, 0.22);
+  --bubble-grad-1: #dce2ec;
+  --bridge-color: #dfe4ec;
+  --panel-shadow: rgba(15, 23, 42, 0.32);
 
-  --rim-outer: rgba(15, 23, 42, 0.12);
-  --rim-inner: rgba(15, 23, 42, 0.07);
+  --rim-outer: rgba(15, 23, 42, 0.24);
+  --rim-inner: rgba(15, 23, 42, 0.18);
 
   --pill-bg: rgba(255, 255, 255, 0.82);
-  --pill-border: rgba(15, 23, 42, 0.1);
-  --pill-hover-border: rgba(15, 23, 42, 0.25);
+  --pill-border: rgba(15, 23, 42, 0.17);
+  --pill-hover-border: rgba(15, 23, 42, 0.36);
 
   --btn-bg-top: #ffffff;
-  --btn-bg-bot: #e6ebf2;
-  --btn-border: rgba(15, 23, 42, 0.1);
-  --btn-hover-border: rgba(15, 23, 42, 0.26);
-  --btn-shadow: rgba(15, 23, 42, 0.14);
+  --btn-bg-bot: #e8edf4;
+  --btn-border: rgba(15, 23, 42, 0.17);
+  --btn-hover-border: rgba(15, 23, 42, 0.36);
+  --btn-shadow: rgba(15, 23, 42, 0.22);
   --btn-highlight: rgba(255, 255, 255, 0.9);
 
-  --dial-track: rgba(15, 23, 42, 0.1);
+  --dial-track: rgba(15, 23, 42, 0.15);
   --dial-cap-0: #ffffff;
   --dial-cap-1: #eef1f6;
   --dial-cap-2: #dce2ec;
-  --dial-border: rgba(15, 23, 42, 0.12);
-  --dial-shadow: rgba(15, 23, 42, 0.2);
+  --dial-border: rgba(15, 23, 42, 0.2);
+  --dial-shadow: rgba(15, 23, 42, 0.28);
 
   --telemetry-bg: rgba(255, 255, 255, 0.8);
   --telemetry-text: #0f766e;
 
   --overlay-bg: rgba(244, 246, 250, 0.95);
-  --overlay-row-bg: rgba(15, 23, 42, 0.05);
+  --overlay-row-bg: rgba(15, 23, 42, 0.07);
   --text-primary: #131924;
-  --text-muted: #5c677a;
-  --grip-dot: rgba(19, 25, 36, 0.72);
+  --text-muted: #465063;
+  --grip-dot: rgba(19, 25, 36, 0.82);
 }
 
 * {
@@ -933,4 +933,9 @@ html.is-electron .desktop-backdrop {
 /* Slider shows filled portion up to the thumb (--fill set from JS) */
 .setting-slider {
   background: linear-gradient(90deg, var(--accent-amber) 0 var(--fill, 50%), var(--dial-track) var(--fill, 50%) 100%);
+}
+
+/* Light theme: unlit LEDs need more weight to read against white buttons */
+[data-theme="light"] .opt-led:not(.active) {
+  background: rgba(71, 82, 102, 0.3);
 }
