@@ -1,10 +1,10 @@
 (() => {
   const PANEL_SIZE = 320;
   const PANEL_RADIUS = PANEL_SIZE / 2; // 160
-  const SVG_CENTER = 280; // Center of 560x560 goo-layer SVG
-  const ELECTRON_OFFSET = 120; // (560 - 320) / 2
+  const SVG_CENTER = 400; // Center of 800x800 goo-layer SVG (= center of the Electron window)
+  const ELECTRON_OFFSET = 240; // (800 - 320) / 2
   // Furthest the cursor may get from the OS window's center while dragging. The window is
-  // only 560px, so if the viscous lag lets the cursor run further than this, the bubble
+  // only 800px, so if the viscous lag lets the cursor run further than this, the bubble
   // (24px radius + ~12px ring glow + a little slack) gets clipped at the window edge.
   const MAX_DRAG_OFFSET = SVG_CENTER - 44;
   const electronAPI = window.electronAPI || null;

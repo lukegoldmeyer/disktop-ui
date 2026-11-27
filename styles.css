@@ -1,6 +1,6 @@
 :root {
   --panel-size: 320px;
-  --goo-size: 560px;
+  --goo-size: 800px;
   --accent-amber: #ff9d2e;
   --accent-cyan: #2ee6d6;
   --accent-red: #ff4757;
@@ -216,11 +216,11 @@ html.is-electron .desktop-backdrop {
   transition: transform 0.23s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease;
 }
 
-/* Gooey SVG Layer (extends 120px outside the 320px circle on all sides) */
+/* Gooey SVG Layer (extends 240px outside the 320px circle on all sides, so the drag bubble fits at max reach) */
 .goo-layer {
   position: absolute;
-  left: -120px;
-  top: -120px;
+  left: -240px;
+  top: -240px;
   width: var(--goo-size);
   height: var(--goo-size);
   pointer-events: none;

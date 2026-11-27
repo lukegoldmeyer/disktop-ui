@@ -2,8 +2,12 @@ const { app, BrowserWindow, ipcMain, screen } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
-const WIN_SIZE = 560; // Matches 560x560 goo-layer SVG
+// Matches the 800x800 goo-layer SVG. The window is invisible (transparent, click-through
+// outside the ring), but nothing can render past its edges, so it must be big enough for
+// the expanded panel (160 * 1.28) + max drag reach (130) + bubble and glow (~40).
+const WIN_SIZE = 800;
 const HALF_WIN = WIN_SIZE / 2;
+const LEGACY_HALF_WIN = 280; // Window was 560px before; old saves stored its top-left
 
 let mainWindow = null;
 let savePosTimer = null;
@@ -20,18 +24,20 @@ function loadWindowPos() {
   try {
     const raw = fs.readFileSync(getStatePath(), "utf8");
     const parsed = JSON.parse(raw);
-    if (typeof parsed.x === "number" && typeof parsed.y === "number") {
-      const displays = screen.getAllDisplays();
-      const visible = displays.some((d) => {
+    // Position is saved as the panel's center so it survives window size changes
+    let cx = parsed.cx;
+    let cy = parsed.cy;
+    if (typeof cx !== "number" && typeof parsed.x === "number" && typeof parsed.y === "number") {
+      cx = parsed.x + LEGACY_HALF_WIN;
+      cy = parsed.y + LEGACY_HALF_WIN;
+    }
+    if (Number.isFinite(cx) && Number.isFinite(cy)) {
+      // Only restore if the panel's center lands comfortably on some display
+      const visible = screen.getAllDisplays().some((d) => {
         const b = d.workArea;
-        return (
-          parsed.x + WIN_SIZE > b.x + 80 &&
-          parsed.x < b.x + b.width - 80 &&
-          parsed.y + WIN_SIZE > b.y + 80 &&
-          parsed.y < b.y + b.height - 80
-        );
+        return cx > b.x + 40 && cx < b.x + b.width - 40 && cy > b.y + 40 && cy < b.y + b.height - 40;
       });
-      if (visible) return { x: Math.round(parsed.x), y: Math.round(parsed.y) };
+      if (visible) return { x: Math.round(cx - HALF_WIN), y: Math.round(cy - HALF_WIN) };
     }
   } catch {
     // Ignore missing or invalid state file
@@ -41,7 +47,8 @@ function loadWindowPos() {
 
 function saveWindowPos(x, y) {
   try {
-    fs.writeFileSync(getStatePath(), JSON.stringify({ x: Math.round(x), y: Math.round(y) }), "utf8");
+    const state = { cx: Math.round(x + HALF_WIN), cy: Math.round(y + HALF_WIN) };
+    fs.writeFileSync(getStatePath(), JSON.stringify(state), "utf8");
   } catch {
     // Ignore write errors
   }

@@ -21,7 +21,7 @@
     <div id="panel-scaler" class="panel-scaler">
 
     <!-- SVG Gooey / Metaball Silhouette Layer -->
-    <svg id="goo-layer" class="goo-layer" viewBox="0 0 560 560" width="560" height="560" aria-hidden="true">
+    <svg id="goo-layer" class="goo-layer" viewBox="0 0 800 800" width="800" height="800" aria-hidden="true">
       <defs>
         <filter id="goo-filter" x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB">
           <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blur" />
@@ -50,13 +50,13 @@
       </defs>
 
       <!-- Subtle outer drop shadow -->
-      <circle cx="280" cy="285" r="162" class="panel-shadow" filter="blur(15px)" />
+      <circle cx="400" cy="405" r="162" class="panel-shadow" filter="blur(15px)" />
 
       <!-- Gooey merged shapes (uniform fill so bridge + bubble merge seamlessly) -->
       <g filter="url(#goo-filter)">
-        <circle id="goo-main" cx="280" cy="280" r="160" class="goo-shape-fill" />
+        <circle id="goo-main" cx="400" cy="400" r="160" class="goo-shape-fill" />
         <path id="goo-bridge" class="goo-shape-fill" d="" />
-        <circle id="goo-bubble" cx="280" cy="280" r="0" class="goo-shape-fill" />
+        <circle id="goo-bubble" cx="400" cy="400" r="0" class="goo-shape-fill" />
       </g>
     </svg>
 
