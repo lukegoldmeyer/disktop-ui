@@ -29,7 +29,7 @@ A circular, frameless desktop control panel built with Electron. It floats on yo
 Requires [Node.js](https://nodejs.org/) 18 or newer.
 
 ```bash
-git clone https://github.com/<your-username>/hardware-panel-ui.git
+git clone https://github.com/lukegoldmeyer/hardware-panel-ui.git
 cd hardware-panel-ui
 npm install
 npm start
