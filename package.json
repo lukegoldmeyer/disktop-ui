@@ -1,0 +1,29 @@
+{
+  "name": "hardware-panel-ui",
+  "version": "0.1.0",
+  "description": "Circular hardware control panel UI with fluid drag bubble",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder"
+  },
+  "build": {
+    "appId": "com.hardwarepanel.controller",
+    "productName": "Hardware Panel Controller",
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "styles.css",
+      "app.js"
+    ],
+    "win": {
+      "target": "nsis",
+      "signAndEditExecutable": false
+    }
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^25.1.8"
+  }
+}

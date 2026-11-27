@@ -1,0 +1,6 @@
+node_modules/
+dist/
+# Blog drafts live here locally but aren't part of the repo
+blog/
+.DS_Store
+Thumbs.db

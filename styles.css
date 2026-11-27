@@ -1,0 +1,936 @@
+:root {
+  --panel-size: 320px;
+  --goo-size: 560px;
+  --accent-amber: #ff9d2e;
+  --accent-cyan: #2ee6d6;
+  --accent-red: #ff4757;
+  --accent-green: #2ed573;
+  --font-mono: ui-monospace, "Cascadia Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+/* Dark Theme (Default) */
+[data-theme="dark"] {
+  --bg-desktop: #090b0f;
+  --desktop-glow: rgba(36, 46, 66, 0.28);
+  --grid-line: rgba(255, 255, 255, 0.025);
+  --hint-bg: rgba(18, 22, 30, 0.78);
+  --hint-border: rgba(255, 255, 255, 0.08);
+
+  --panel-grad-0: #232732;
+  --panel-grad-1: #151820;
+  --panel-grad-2: #0e1016;
+  --bubble-grad-0: #2d3444;
+  --bubble-grad-1: #181c26;
+  --bridge-color: #191d27;
+  --panel-shadow: rgba(0, 0, 0, 0.55);
+
+  --rim-outer: rgba(255, 255, 255, 0.08);
+  --rim-inner: rgba(255, 255, 255, 0.04);
+
+  --pill-bg: rgba(10, 12, 16, 0.75);
+  --pill-border: rgba(255, 255, 255, 0.08);
+  --pill-hover-border: rgba(255, 255, 255, 0.22);
+
+  --btn-bg-top: rgba(36, 41, 53, 0.9);
+  --btn-bg-bot: rgba(20, 23, 30, 0.95);
+  --btn-border: rgba(255, 255, 255, 0.09);
+  --btn-hover-border: rgba(255, 255, 255, 0.24);
+  --btn-shadow: rgba(0, 0, 0, 0.45);
+  --btn-highlight: rgba(255, 255, 255, 0.08);
+
+  --dial-track: rgba(255, 255, 255, 0.08);
+  --dial-cap-0: #2b3140;
+  --dial-cap-1: #171a23;
+  --dial-cap-2: #101218;
+  --dial-border: rgba(255, 255, 255, 0.12);
+  --dial-shadow: rgba(0, 0, 0, 0.65);
+
+  --telemetry-bg: rgba(8, 10, 14, 0.72);
+  --telemetry-text: var(--accent-cyan);
+
+  --overlay-bg: rgba(16, 19, 26, 0.94);
+  --overlay-row-bg: rgba(255, 255, 255, 0.04);
+  --text-primary: #eef2f8;
+  --text-muted: #7f8899;
+  --grip-dot: rgba(238, 242, 248, 0.85);
+}
+
+/* Light Theme */
+[data-theme="light"] {
+  --bg-desktop: #e7ebf2;
+  --desktop-glow: rgba(160, 180, 210, 0.35);
+  --grid-line: rgba(15, 23, 42, 0.05);
+  --hint-bg: rgba(255, 255, 255, 0.85);
+  --hint-border: rgba(15, 23, 42, 0.1);
+
+  --panel-grad-0: #ffffff;
+  --panel-grad-1: #eef1f6;
+  --panel-grad-2: #dde3ec;
+  --bubble-grad-0: #ffffff;
+  --bubble-grad-1: #e4e9f2;
+  --bridge-color: #e9edf4;
+  --panel-shadow: rgba(15, 23, 42, 0.22);
+
+  --rim-outer: rgba(15, 23, 42, 0.12);
+  --rim-inner: rgba(15, 23, 42, 0.07);
+
+  --pill-bg: rgba(255, 255, 255, 0.82);
+  --pill-border: rgba(15, 23, 42, 0.1);
+  --pill-hover-border: rgba(15, 23, 42, 0.25);
+
+  --btn-bg-top: #ffffff;
+  --btn-bg-bot: #e6ebf2;
+  --btn-border: rgba(15, 23, 42, 0.1);
+  --btn-hover-border: rgba(15, 23, 42, 0.26);
+  --btn-shadow: rgba(15, 23, 42, 0.14);
+  --btn-highlight: rgba(255, 255, 255, 0.9);
+
+  --dial-track: rgba(15, 23, 42, 0.1);
+  --dial-cap-0: #ffffff;
+  --dial-cap-1: #eef1f6;
+  --dial-cap-2: #dce2ec;
+  --dial-border: rgba(15, 23, 42, 0.12);
+  --dial-shadow: rgba(15, 23, 42, 0.2);
+
+  --telemetry-bg: rgba(255, 255, 255, 0.8);
+  --telemetry-text: #0f766e;
+
+  --overlay-bg: rgba(244, 246, 250, 0.95);
+  --overlay-row-bg: rgba(15, 23, 42, 0.05);
+  --text-primary: #131924;
+  --text-muted: #5c677a;
+  --grip-dot: rgba(19, 25, 36, 0.72);
+}
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--bg-desktop);
+  font-family: var(--font-sans);
+  color: var(--text-primary);
+  transition: background 0.25s ease, color 0.25s ease;
+}
+
+html.is-electron,
+html.is-electron body {
+  background: transparent !important;
+}
+
+html.is-electron .desktop-backdrop {
+  display: none;
+}
+
+/* Simulated desktop environment */
+.desktop-backdrop {
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 45%, var(--desktop-glow) 0%, var(--bg-desktop) 70%),
+    var(--bg-desktop);
+  pointer-events: none;
+  transition: background 0.25s ease;
+}
+
+.desktop-grid {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(var(--grid-line) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+  background-size: 36px 36px;
+  mask-image: radial-gradient(circle at center, black 30%, transparent 85%);
+}
+
+.desktop-hint {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--hint-bg);
+  border: 1px solid var(--hint-border);
+  backdrop-filter: blur(8px);
+  font-size: 12px;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.hint-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan);
+}
+
+/* Floating Circular Window */
+.circular-window {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: var(--panel-size);
+  height: var(--panel-size);
+  border-radius: 50%;
+  will-change: transform;
+  touch-action: none;
+}
+
+.circular-window.is-bubble-active {
+  cursor: grab;
+}
+
+.circular-window.is-dragging {
+  cursor: grabbing;
+}
+
+.panel-scaler {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+}
+
+.panel-scaler.is-maximized {
+  transform: scale(1.28);
+}
+
+.panel-scaler.is-minimizing {
+  transform: translate3d(0, 110px, 0) scale(0.22);
+  opacity: 0;
+  transition: transform 0.23s cubic-bezier(0.4, 0, 1, 1), opacity 0.2s ease;
+}
+
+/* Gooey SVG Layer (extends 120px outside the 320px circle on all sides) */
+.goo-layer {
+  position: absolute;
+  left: -120px;
+  top: -120px;
+  width: var(--goo-size);
+  height: var(--goo-size);
+  pointer-events: none;
+  overflow: visible;
+}
+
+.goo-shape-fill { fill: var(--bridge-color); transition: fill 0.25s ease; }
+.panel-shadow { fill: var(--panel-shadow); transition: fill 0.25s ease; }
+
+/* Crisp UI Overlay on the Emerging Drag Bubble */
+.drag-bubble-ui {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 48px;
+  height: 48px;
+  margin-left: -24px;
+  margin-top: -24px;
+  border-radius: 50%;
+  pointer-events: none;
+  opacity: 0;
+  transform: translate3d(160px, 160px, 0) scale(0.3);
+  transition: opacity 0.12s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.drag-bubble-ui.visible {
+  opacity: 1;
+}
+
+.bubble-ring {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(46, 230, 214, 0.55);
+  box-shadow:
+    0 0 12px rgba(46, 230, 214, 0.25),
+    inset 0 0 8px rgba(46, 230, 214, 0.12);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+
+.circular-window.is-dragging .bubble-ring {
+  border-color: var(--accent-amber);
+  box-shadow:
+    0 0 16px rgba(255, 157, 46, 0.45),
+    inset 0 0 10px rgba(255, 157, 46, 0.2);
+  transform: scale(0.92);
+}
+
+.bubble-grip {
+  display: grid;
+  grid-template-columns: repeat(2, 3px);
+  gap: 3px;
+  opacity: 0.78;
+}
+
+.bubble-grip span {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--grip-dot);
+}
+
+/* Circular Panel Face */
+.panel-face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: radial-gradient(circle at 50% 35%, var(--panel-grad-0) 0%, transparent 68%);
+  z-index: 2;
+}
+
+.rim-ticks {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.rim-outer { stroke: var(--rim-outer); }
+.rim-inner { stroke: var(--rim-inner); }
+
+/* Top Bar: Status Pill + Settings Button */
+.top-bar {
+  position: absolute;
+  top: 19px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.status-pill,
+.settings-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 22px;
+  border-radius: 999px;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, transform 0.12s ease;
+}
+
+.status-pill {
+  padding: 0 9px 0 8px;
+  gap: 5px;
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+}
+
+.settings-btn {
+  width: 22px;
+  padding: 0;
+}
+
+.status-pill:hover,
+.settings-btn:hover {
+  border-color: var(--pill-hover-border);
+  color: var(--text-primary);
+}
+
+.settings-btn:active {
+  transform: scale(0.92);
+}
+
+.status-led {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  box-shadow: 0 0 6px var(--accent-green);
+}
+
+.status-pill.disconnected .status-led {
+  background: var(--accent-red);
+  box-shadow: 0 0 6px var(--accent-red);
+}
+
+/* Curved Window Controls (macOS 10-11 o'clock & Windows 1-2 o'clock) */
+.win-ctrls {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.win-ctrls.hidden {
+  display: none;
+}
+
+.win-ctrl-btn {
+  position: absolute;
+  padding: 0;
+  border: none;
+  cursor: pointer;
+  pointer-events: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* macOS Stoplight Dots along 10-11 o'clock inner arc (r = 143px) */
+.mac-dot {
+  width: 12px;
+  height: 12px;
+  margin-left: -6px;
+  margin-top: -6px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.28), 0 1px 2px rgba(0, 0, 0, 0.25);
+  transition: transform 0.12s ease, filter 0.12s ease;
+}
+
+.mac-dot span {
+  font-size: 9px;
+  font-weight: 800;
+  line-height: 1;
+  color: rgba(0, 0, 0, 0.65);
+  opacity: 0;
+  transition: opacity 0.12s ease;
+}
+
+.win-ctrls-macos:hover .mac-dot span {
+  opacity: 1;
+}
+
+.mac-dot:hover {
+  transform: scale(1.14);
+}
+
+.mac-dot:active {
+  transform: scale(0.92);
+}
+
+/* Spaced 9° apart on the r=143 arc, sitting low enough to clear the status pill */
+.mac-close { left: 47.3px; top: 72.0px; background: #ff5f57; }
+.mac-min   { left: 62.5px; top: 55.5px; background: #febc2e; }
+.mac-max   { left: 80.0px; top: 41.4px; background: #28c840; }
+
+/* Windows Style Controls along 1-2 o'clock inner arc (r = 143px) */
+.win-btn {
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border-radius: 50%;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  color: var(--text-muted);
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease, transform 0.12s ease;
+}
+
+.win-btn:hover {
+  color: var(--text-primary);
+  border-color: var(--pill-hover-border);
+  transform: scale(1.08);
+}
+
+.win-btn.win-close:hover {
+  background: #e81123;
+  border-color: #e81123;
+  color: #ffffff;
+}
+
+.win-btn:active {
+  transform: scale(0.92);
+}
+
+.win-min   { left: 240.0px; top: 41.4px; }
+.win-max   { left: 257.5px; top: 55.5px; }
+.win-close { left: 272.7px; top: 72.0px; }
+
+/* Radial Hardware Option Buttons */
+.radial-options {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.opt-btn {
+  position: absolute;
+  width: 54px;
+  height: 44px;
+  margin-left: -27px;
+  margin-top: -22px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, var(--btn-bg-top) 0%, var(--btn-bg-bot) 100%);
+  border: 1px solid var(--btn-border);
+  box-shadow:
+    0 4px 10px var(--btn-shadow),
+    inset 0 1px 0 var(--btn-highlight);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  cursor: pointer;
+  pointer-events: auto;
+  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  padding: 0;
+}
+
+.opt-btn:hover {
+  border-color: var(--btn-hover-border);
+  transform: translateY(-1px);
+}
+
+.opt-btn:active {
+  transform: translateY(1px) scale(0.96);
+}
+
+.opt-top-left     { left: 73px;  top: 103px; }
+.opt-top-right    { left: 247px; top: 103px; }
+.opt-left         { left: 53px;  top: 160px; }
+.opt-right        { left: 267px; top: 160px; }
+.opt-bottom-left  { left: 73px;  top: 217px; }
+.opt-bottom-right { left: 247px; top: 217px; }
+
+/* Brief pulse when a button's value changes */
+.opt-value.bump {
+  animation: value-bump 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes value-bump {
+  0%   { transform: translateY(3px); opacity: 0.2; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+
+.opt-led {
+  width: 12px;
+  height: 2.5px;
+  border-radius: 2px;
+  background: rgba(128, 138, 156, 0.25);
+  margin-bottom: 1px;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.opt-led.active {
+  background: var(--accent-amber);
+  box-shadow: 0 0 8px var(--accent-amber);
+}
+
+.opt-led.cyan.active {
+  background: var(--accent-cyan);
+  box-shadow: 0 0 8px var(--accent-cyan);
+}
+
+.opt-led.red.active {
+  background: var(--accent-red);
+  box-shadow: 0 0 8px var(--accent-red);
+}
+
+.opt-led.amber.active {
+  background: var(--accent-amber);
+  box-shadow: 0 0 8px var(--accent-amber);
+}
+
+.opt-label {
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.opt-value {
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  color: var(--text-primary);
+}
+
+/* Center Rotary Encoder Dial */
+.rotary-dial {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 124px;
+  height: 124px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: ns-resize;
+  outline: none;
+}
+
+.dial-arc {
+  position: absolute;
+  inset: 0;
+  transform: rotate(135deg);
+  pointer-events: none;
+}
+
+.arc-track {
+  fill: none;
+  stroke: var(--dial-track);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 254.47 339.29;
+}
+
+.arc-fill {
+  fill: none;
+  stroke: var(--accent-amber);
+  stroke-width: 5;
+  stroke-linecap: round;
+  stroke-dasharray: 0 339.29;
+  filter: drop-shadow(0 0 5px rgba(255, 157, 46, 0.5));
+  transition: stroke-dasharray 0.06s linear;
+}
+
+.dial-cap {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, var(--dial-cap-0) 0%, var(--dial-cap-1) 70%, var(--dial-cap-2) 100%);
+  border: 1px solid var(--dial-border);
+  box-shadow:
+    0 10px 22px var(--dial-shadow),
+    inset 0 2px 3px var(--btn-highlight);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dial-indicator {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.dial-indicator::after {
+  content: "";
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 3px;
+  height: 10px;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: var(--accent-amber);
+  box-shadow: 0 0 6px var(--accent-amber);
+}
+
+.dial-readout {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  pointer-events: none;
+}
+
+.dial-title {
+  font-size: 8px;
+  letter-spacing: 0.14em;
+  color: var(--text-muted);
+  margin-bottom: 2px;
+}
+
+.dial-number {
+  font-family: var(--font-mono);
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--text-primary);
+}
+
+/* Bottom Telemetry Readout */
+.telemetry-bar.flash {
+  animation: telemetry-flash 0.4s ease-out;
+}
+
+@keyframes telemetry-flash {
+  0%   { border-color: var(--telemetry-text); }
+  100% { border-color: var(--pill-border); }
+}
+
+.telemetry-bar {
+  position: absolute;
+  bottom: 22px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 3px 10px;
+  border-radius: 6px;
+  background: var(--telemetry-bg);
+  border: 1px solid var(--pill-border);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  color: var(--telemetry-text);
+  letter-spacing: 0.05em;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Circular Settings Overlay */
+.settings-overlay {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--overlay-bg);
+  backdrop-filter: blur(12px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 38px 34px;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.94);
+  transition: opacity 0.18s ease, transform 0.18s ease;
+  z-index: 10;
+}
+
+.settings-overlay.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.settings-header {
+  width: 100%;
+  max-width: 196px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-title {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--text-primary);
+}
+
+.settings-close {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 1px solid var(--pill-border);
+  background: var(--overlay-row-bg);
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.settings-close:hover {
+  color: var(--text-primary);
+  border-color: var(--pill-hover-border);
+}
+
+.settings-list {
+  width: 100%;
+  max-width: 204px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.setting-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 10px;
+  border-radius: 10px;
+  background: var(--overlay-row-bg);
+  border: 1px solid var(--pill-border);
+}
+
+.setting-row-col {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+}
+
+.setting-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.setting-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--dial-track);
+  outline: none;
+  cursor: pointer;
+}
+
+.setting-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+  box-shadow: 0 0 6px rgba(255, 157, 46, 0.55);
+  cursor: pointer;
+  border: none;
+}
+
+.setting-slider::-moz-range-thumb {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--accent-amber);
+  box-shadow: 0 0 6px rgba(255, 157, 46, 0.55);
+  cursor: pointer;
+  border: none;
+}
+
+.setting-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.setting-mono {
+  font-family: var(--font-mono);
+  font-size: 10px;
+  color: var(--text-primary);
+}
+
+.theme-switch {
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 7px;
+  background: var(--pill-bg);
+  border: 1px solid var(--pill-border);
+  gap: 2px;
+}
+
+.theme-opt {
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  font-weight: 700;
+  padding: 3px 7px;
+  border-radius: 5px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.theme-opt.active {
+  background: var(--accent-amber);
+  color: #111318;
+}
+
+.setting-toggle {
+  border: 1px solid var(--pill-border);
+  background: var(--pill-bg);
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 700;
+  padding: 3px 9px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.setting-toggle.active {
+  color: var(--accent-cyan);
+  border-color: rgba(46, 230, 214, 0.45);
+}
+
+.settings-done {
+  margin-top: 2px;
+  padding: 7px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--pill-border);
+  background: var(--pill-bg);
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 9.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  transition: border-color 0.15s ease, transform 0.12s ease;
+}
+
+.settings-done:hover {
+  border-color: var(--pill-hover-border);
+}
+
+.settings-done:active {
+  transform: scale(0.96);
+}
+
+/* Keyboard focus rings (mouse clicks don't show them) */
+.opt-btn:focus-visible,
+.status-pill:focus-visible,
+.settings-btn:focus-visible,
+.win-ctrl-btn:focus-visible,
+.theme-opt:focus-visible,
+.setting-toggle:focus-visible,
+.settings-close:focus-visible,
+.settings-done:focus-visible,
+.setting-slider:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 2px;
+}
+
+.rotary-dial:focus-visible .dial-cap {
+  box-shadow:
+    0 0 0 2px var(--accent-cyan),
+    0 10px 22px var(--dial-shadow),
+    inset 0 2px 3px var(--btn-highlight);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Light theme: deepen the cyan accents so they read on pale surfaces */
+[data-theme="light"] .setting-toggle.active {
+  color: #0f766e;
+  border-color: rgba(15, 118, 110, 0.4);
+}
+
+[data-theme="light"] .bubble-ring {
+  border-color: rgba(13, 148, 136, 0.6);
+  box-shadow:
+    0 0 12px rgba(13, 148, 136, 0.2),
+    inset 0 0 8px rgba(13, 148, 136, 0.1);
+}
+
+/* Slider shows filled portion up to the thumb (--fill set from JS) */
+.setting-slider {
+  background: linear-gradient(90deg, var(--accent-amber) 0 var(--fill, 50%), var(--dial-track) var(--fill, 50%) 100%);
+}

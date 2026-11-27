@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hardware Panel Controller — Circular UI Prototype</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Simulated desktop backdrop for testing the floating circular window -->
+  <div class="desktop-backdrop" aria-hidden="true">
+    <div class="desktop-grid"></div>
+    <div class="desktop-hint">
+      <span class="hint-dot"></span>
+      <span>Move cursor near the rim to summon the drag bubble &bull; Drag to pull the panel &bull; Drag or scroll center dial</span>
+    </div>
+  </div>
+
+  <!-- Floating Circular Window Container -->
+  <div id="circular-window" class="circular-window" role="application" aria-label="Hardware Control Panel">
+    <div id="panel-scaler" class="panel-scaler">
+
+    <!-- SVG Gooey / Metaball Silhouette Layer -->
+    <svg id="goo-layer" class="goo-layer" viewBox="0 0 560 560" width="560" height="560" aria-hidden="true">
+      <defs>
+        <filter id="goo-filter" x="-35%" y="-35%" width="170%" height="170%" color-interpolation-filters="sRGB">
+          <feGaussianBlur in="SourceGraphic" stdDeviation="16" result="blur" />
+          <feColorMatrix
+            in="blur"
+            mode="matrix"
+            values="
+              1 0 0 0 0
+              0 1 0 0 0
+              0 0 1 0 0
+              0 0 0 28 -11"
+            result="goo"
+          />
+        </filter>
+
+        <radialGradient id="body-grad" cx="50%" cy="38%" r="62%">
+          <stop offset="0%" class="grad-body-0" />
+          <stop offset="65%" class="grad-body-1" />
+          <stop offset="100%" class="grad-body-2" />
+        </radialGradient>
+
+        <radialGradient id="bubble-grad" cx="50%" cy="50%" r="50%">
+          <stop offset="0%" class="grad-bubble-0" />
+          <stop offset="100%" class="grad-bubble-1" />
+        </radialGradient>
+      </defs>
+
+      <!-- Subtle outer drop shadow -->
+      <circle cx="280" cy="285" r="162" class="panel-shadow" filter="blur(15px)" />
+
+      <!-- Gooey merged shapes (uniform fill so bridge + bubble merge seamlessly) -->
+      <g filter="url(#goo-filter)">
+        <circle id="goo-main" cx="280" cy="280" r="160" class="goo-shape-fill" />
+        <path id="goo-bridge" class="goo-shape-fill" d="" />
+        <circle id="goo-bubble" cx="280" cy="280" r="0" class="goo-shape-fill" />
+      </g>
+    </svg>
+
+    <!-- Crisp Drag Bubble Overlay (visual ring + grip dots on top of the gooey bubble) -->
+    <div id="drag-bubble-ui" class="drag-bubble-ui" aria-hidden="true">
+      <div class="bubble-ring"></div>
+      <div class="bubble-grip">
+        <span></span><span></span>
+        <span></span><span></span>
+        <span></span><span></span>
+      </div>
+    </div>
+
+    <!-- Crisp Circular UI Content -->
+    <div class="panel-face">
+      <!-- Outer anodized rim highlight & tick ring -->
+      <svg class="rim-ticks" viewBox="0 0 320 320" width="320" height="320" aria-hidden="true">
+        <circle cx="160" cy="160" r="158.5" fill="none" class="rim-outer" stroke-width="1" />
+        <circle cx="160" cy="160" r="149" fill="none" class="rim-inner" stroke-width="1" stroke-dasharray="2 6" />
+      </svg>
+
+      <!-- Top Bar: Connection Pill + Settings Gear -->
+      <div class="top-bar">
+        <button id="btn-connection" class="status-pill" type="button" title="Toggle Hardware Link">
+          <span class="status-led"></span>
+          <span id="status-text">HW: USB-HID</span>
+        </button>
+        <button id="btn-settings" class="settings-btn" type="button" title="Settings" aria-label="Open Settings">
+          <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.84 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+      </div>
+
+      <!-- Curved Window Controls: macOS Stoplight (10-11 o'clock) -->
+      <div id="win-ctrls-macos" class="win-ctrls win-ctrls-macos" aria-label="Window Controls">
+        <button class="win-ctrl-btn mac-dot mac-close" data-win-action="close" type="button" title="Close" aria-label="Close">
+          <span>&times;</span>
+        </button>
+        <button class="win-ctrl-btn mac-dot mac-min" data-win-action="minimize" type="button" title="Minimize" aria-label="Minimize">
+          <span>&minus;</span>
+        </button>
+        <button class="win-ctrl-btn mac-dot mac-max" data-win-action="maximize" type="button" title="Maximize" aria-label="Maximize">
+          <span>+</span>
+        </button>
+      </div>
+
+      <!-- Curved Window Controls: Windows Style (1-2 o'clock) -->
+      <div id="win-ctrls-windows" class="win-ctrls win-ctrls-windows hidden" aria-label="Window Controls">
+        <button class="win-ctrl-btn win-btn win-min" data-win-action="minimize" type="button" title="Minimize" aria-label="Minimize">
+          <svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><line x1="1.5" y1="5" x2="8.5" y2="5" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button class="win-ctrl-btn win-btn win-max" data-win-action="maximize" type="button" title="Maximize" aria-label="Maximize">
+          <svg viewBox="0 0 10 10" width="8.5" height="8.5" aria-hidden="true"><rect x="1.75" y="1.75" width="6.5" height="6.5" rx="0.8" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        </button>
+        <button class="win-ctrl-btn win-btn win-close" data-win-action="close" type="button" title="Close" aria-label="Close">
+          <svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M2 2L8 8M8 2L2 8" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+
+      <!-- Radial Hardware Option Buttons -->
+      <div class="radial-options">
+        <button class="opt-btn opt-top-left" data-action="profile" type="button" title="Switch Profile">
+          <span class="opt-led active"></span>
+          <span class="opt-label">MODE</span>
+          <span class="opt-value" id="val-profile">STUDIO</span>
+        </button>
+
+        <button class="opt-btn opt-top-right" data-action="bank" type="button" title="Switch Bank">
+          <span class="opt-led"></span>
+          <span class="opt-label">BANK</span>
+          <span class="opt-value" id="val-bank">CH-A</span>
+        </button>
+
+        <button class="opt-btn opt-left" data-action="sync" type="button" title="Toggle Sync">
+          <span class="opt-led cyan active"></span>
+          <span class="opt-label">SYNC</span>
+          <span class="opt-value" id="val-sync">ON</span>
+        </button>
+
+        <button class="opt-btn opt-right" data-action="mute" type="button" title="Toggle Mute">
+          <span class="opt-led red"></span>
+          <span class="opt-label">MUTE</span>
+          <span class="opt-value" id="val-mute">OFF</span>
+        </button>
+
+        <button class="opt-btn opt-bottom-left" data-action="leds" type="button" title="Panel Backlight">
+          <span class="opt-led amber active"></span>
+          <span class="opt-label">GLOW</span>
+          <span class="opt-value" id="val-leds">75%</span>
+        </button>
+
+        <button class="opt-btn opt-bottom-right" data-action="macro" type="button" title="Trigger Macro">
+          <span class="opt-led"></span>
+          <span class="opt-label">MACRO</span>
+          <span class="opt-value" id="val-macro">TRIG</span>
+        </button>
+      </div>
+
+      <!-- Center Rotary Encoder Dial -->
+      <div id="rotary-dial" class="rotary-dial" role="slider" aria-label="Master Gain" aria-valuemin="0" aria-valuemax="100" aria-valuenow="64" tabindex="0">
+        <svg class="dial-arc" viewBox="0 0 124 124" width="124" height="124" aria-hidden="true">
+          <circle class="arc-track" cx="62" cy="62" r="54" />
+          <circle id="dial-arc-fill" class="arc-fill" cx="62" cy="62" r="54" />
+        </svg>
+        <div class="dial-cap" id="dial-cap">
+          <div class="dial-indicator"></div>
+          <div class="dial-readout">
+            <span class="dial-title">MASTER</span>
+            <span class="dial-number" id="dial-value">64</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Telemetry / Command Readout -->
+      <div class="telemetry-bar">
+        <span id="telemetry-log">&gt; READY // IDLE</span>
+      </div>
+
+      <!-- Circular Settings Menu Overlay -->
+      <div id="settings-overlay" class="settings-overlay" aria-hidden="true">
+        <div class="settings-header">
+          <span class="settings-title">SETTINGS</span>
+          <button id="btn-close-settings" class="settings-close" type="button" aria-label="Close Settings">&times;</button>
+        </div>
+
+        <div class="settings-list">
+          <div class="setting-row">
+            <span class="setting-label">THEME</span>
+            <div class="theme-switch" role="group" aria-label="Theme Mode">
+              <button id="theme-dark-btn" class="theme-opt" data-theme-val="dark" type="button">DARK</button>
+              <button id="theme-light-btn" class="theme-opt active" data-theme-val="light" type="button">LIGHT</button>
+            </div>
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">CONTROLS</span>
+            <div class="theme-switch" role="group" aria-label="Window Control Style">
+              <button id="ctrl-macos-btn" class="ctrl-opt theme-opt active" data-ctrl-style="macos" type="button">MAC</button>
+              <button id="ctrl-win-btn" class="ctrl-opt theme-opt" data-ctrl-style="windows" type="button">WIN</button>
+            </div>
+          </div>
+
+          <div class="setting-row setting-row-col">
+            <div class="setting-row-head">
+              <span class="setting-label">DRAG DIST</span>
+              <span id="drag-dist-val" class="setting-mono">82px</span>
+            </div>
+            <input id="slider-drag-dist" class="setting-slider" type="range" min="32" max="130" value="82" aria-label="Drag Bubble Trigger Distance" />
+          </div>
+
+          <div class="setting-row">
+            <span class="setting-label">DETENTS</span>
+            <button id="btn-detents" class="setting-toggle active" type="button">ON</button>
+          </div>
+        </div>
+
+        <button id="btn-settings-done" class="settings-done" type="button">BACK TO PANEL</button>
+      </div>
+    </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
